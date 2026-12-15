@@ -1,29 +1,32 @@
 #!/usr/bin/env python3
-"""One Line: The Funniest Reason You Are Running Late Today"""
+"""One standalone excuse for running late today.
+
+The comedy is escalation with a straight face: a goose, a stolen
+shoe, and a staring contest treated as the obvious legal remedy.
+No setup needed, lands on first read.
+"""
+
 import os
-from pathlib import Path
 
-LINE = "Sorry I'm late — a goose stole my left shoe at the park, and I had to win it back in a staring contest."
-MAX_CHARS = 200
-
-
-def validate(line: str) -> str:
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if not line.strip():
-        raise ValueError("entry must not be empty")
-    if len(line) > MAX_CHARS:
-        raise ValueError(f"entry is {len(line)} chars, max is {MAX_CHARS}")
-    return line
+EXCUSE = (
+    "Sorry I'm late — a goose stole my left shoe at the park, "
+    "and I had to win it back in a staring contest."
+)
+LIMIT = 200  # gate: 1-200 chars of UTF-8 in entry.txt
 
 
-def main() -> None:
-    line = validate(LINE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
-    print(line)
+def deliver(message):
+    """Validate the line, drop it in the output folder, echo it."""
+    if "\n" in message or not message.strip():
+        raise SystemExit("excuse must be one non-empty line")
+    if len(message) > LIMIT:
+        raise SystemExit(f"excuse runs {len(message)} chars, limit {LIMIT}")
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(message + "\n")
+    print(message)
 
 
 if __name__ == "__main__":
-    main()
+    deliver(EXCUSE)
